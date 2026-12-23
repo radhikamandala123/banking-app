@@ -5,6 +5,18 @@ from datetime import datetime, timedelta
 
 st.set_page_config(page_title="NovaBank - Complete Banking System", layout="wide")
 
+# --- COLOUR THEME ---
+st.markdown("""
+<style>
+.stApp { background: linear-gradient(180deg, #FFF5F7 0%, #E0F2FE 100%); }
+h1 { color: #DB2777 !important; }
+h2, h3 { color: #1D4ED8 !important; }
+.stButton>button { background: linear-gradient(90deg, #EC4899, #8B5CF6); color: white; border-radius: 20px; border: none; font-weight: bold; padding: 10px 20px; }
+.stMetric { background: white; padding: 15px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+div[data-testid="stSidebar"] { background: linear-gradient(180deg, #FCE7F3 0%, #DDD6FE 100%); }
+</style>
+""", unsafe_allow_html=True)
+
 # ---------------- LOGIN ----------------
 if "logged" not in st.session_state:
     st.session_state.logged = False
@@ -19,6 +31,7 @@ if not st.session_state.logged:
     if st.button("Login", use_container_width=True):
         if u == "admin" and p == "admin123":
             st.session_state.logged = True
+            st.balloons()
             st.rerun()
         else:
             st.error("Wrong Username or Password!")
@@ -127,6 +140,7 @@ elif menu == "👥 Customers":
                 st.session_state.customers = pd.concat([st.session_state.customers, new], ignore_index=True)
                 add_txn(name, "Deposit", bal, "Account Opening")
                 st.success(f"Account Opened! ID: {new_id} | Name: {name}")
+                st.balloons()
             else:
                 st.error("Please Enter Name!")
 
@@ -154,6 +168,7 @@ elif menu == "💸 Deposit / Withdraw":
                 update_balance(name, amt)
                 add_txn(name, "Deposit", amt, note)
                 st.success(f"₹{amt} Deposited to {name}")
+                st.balloons()
             else:
                 bal = st.session_state.customers[st.session_state.customers["Name"] == name].iloc[0]["Balance"]
                 if amt > bal:
@@ -162,6 +177,7 @@ elif menu == "💸 Deposit / Withdraw":
                     update_balance(name, -amt)
                     add_txn(name, "Withdraw", amt, note)
                     st.success(f"₹{amt} Withdrawn from {name}")
+                    st.balloons()
 
 # ---------------- TRANSFER ----------------
 elif menu == "🔄 Transfer":
@@ -184,6 +200,7 @@ elif menu == "🔄 Transfer":
                     add_txn(sender, "Transfer Out", amt, f"To {receiver}")
                     add_txn(receiver, "Transfer In", amt, f"From {sender}")
                     st.success(f"₹{amt} Transferred {sender} -> {receiver}")
+                    st.balloons()
 
 # ---------------- MINI STATEMENT ----------------
 elif menu == "🧾 Mini Statement":
@@ -210,6 +227,7 @@ elif menu == "💳 ATM / Debit Card":
             new = pd.DataFrame([[name, ctype, card_no, expiry, cvv, "Active"]], columns=st.session_state.atm.columns)
             st.session_state.atm = pd.concat([st.session_state.atm, new], ignore_index=True)
             st.success(f"Card Issued! {card_no} | Expiry: {expiry} | CVV: {cvv}")
+            st.balloons()
     st.subheader("Block / Unblock Card")
     if len(st.session_state.atm) > 0:
         card_sel = st.selectbox("Select Card", st.session_state.atm["Card Number"].tolist())
@@ -236,6 +254,7 @@ elif menu == "💰 Loans":
             new = pd.DataFrame([[name, ltype, amt, intr, tenure, emi, "Approved"]], columns=st.session_state.loans.columns)
             st.session_state.loans = pd.concat([st.session_state.loans, new], ignore_index=True)
             st.success(f"Loan Approved! Monthly EMI: ₹{emi}")
+            st.balloons()
 
 # ---------------- 3. FD / RD ----------------
 elif menu == "🏦 FD / RD":
@@ -254,6 +273,7 @@ elif menu == "🏦 FD / RD":
             new = pd.DataFrame([[name, dtype, amt, months, rate, mat, "Active"]], columns=st.session_state.fd.columns)
             st.session_state.fd = pd.concat([st.session_state.fd, new], ignore_index=True)
             st.success(f"{dtype} Created! Maturity Amount: ₹{mat}")
+            st.balloons()
 
 # ---------------- 4. CHEQUE BOOK ----------------
 elif menu == "📒 Cheque Book":
@@ -268,6 +288,7 @@ elif menu == "📒 Cheque Book":
             new = pd.DataFrame([[name, acc, leaves, "Issued", datetime.now().strftime("%Y-%m-%d")]], columns=st.session_state.cheque.columns)
             st.session_state.cheque = pd.concat([st.session_state.cheque, new], ignore_index=True)
             st.success(f"Cheque Book Issued! {leaves} Leaves for {name}")
+            st.balloons()
 
 # ---------------- 5. UPI ----------------
 elif menu == "📱 UPI / Net Banking":
@@ -283,6 +304,7 @@ elif menu == "📱 UPI / Net Banking":
                 new = pd.DataFrame([[name, upi_id, mobile, "Active"]], columns=st.session_state.upi.columns)
                 st.session_state.upi = pd.concat([st.session_state.upi, new], ignore_index=True)
                 st.success(f"UPI Created: {upi_id}")
+                st.balloons()
             else:
                 st.error("Enter Mobile Number!")
 
